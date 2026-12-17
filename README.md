@@ -1,49 +1,61 @@
 # Chat Omnichannel
 
-Plataforma de atendimento em tempo real, multi-tenant, com back-end, front-end web e app mobile. Este repositório reúne a documentação e aponta para o código de cada parte.
+A multi-tenant, real-time omnichannel chat platform: a NestJS backend that connects WhatsApp and Telegram, a React web client, and a Flutter mobile app.
 
-## Repositórios
+This repository is the central documentation. The code lives in three separate repositories.
 
-| Parte | Repositório | Tecnologias |
+## Repositories
+
+| Part | Repository | Stack |
 | --- | --- | --- |
-| Back-end | [chat-api](https://github.com/SoaresAriel88/chat-api) | NestJS, Prisma, PostgreSQL, Redis, BullMQ, Socket.IO, Firebase |
-| Front-end web | [chat-front](https://github.com/SoaresAriel88/chat-front) | React, TypeScript, Vite, Socket.IO |
-| App mobile | [chat-mobile](https://github.com/SoaresAriel88/chat-mobile) | Flutter, Socket.IO, Firebase |
+| Backend API | [chat-api](https://github.com/SoaresAriel88/chat-api) | NestJS, Prisma, PostgreSQL, Redis, BullMQ, Socket.IO, Baileys, Firebase Admin |
+| Web client | [chat-front](https://github.com/SoaresAriel88/chat-front) | React, TypeScript, Vite, Socket.IO client |
+| Mobile app | [chat-app](https://github.com/SoaresAriel88/chat-app) | Flutter, Socket.IO, Firebase Cloud Messaging |
 
-## O que o sistema faz
+## What it does
 
-- **Multi-tenant:** cada cliente (tenant) tem seus próprios usuários e conversas, isolados dentro do mesmo sistema.
-- **Autenticação:** cadastro com verificação de e-mail por OTP, login com JWT e recuperação de senha.
-- **Chat em tempo real:** mensagens entre usuários com Socket.IO, indicador de digitação e anexos.
-- **Notificações push:** avisos para quem está offline, com Firebase.
-- **E-mails em fila:** envio assíncrono com BullMQ e Redis, sem travar a requisição.
-- **Permissões:** módulos de papéis (roles) e permissões no back-end.
+- **Multi-tenant:** every main model carries a `tenantId`, and the JWT includes it, so each tenant's data stays separate.
+- **Channels:** WhatsApp (via Baileys) and Telegram (via teleproto), connected by QR code. Both providers support sending messages and attachments, reactions, editing and deleting.
+- **Real-time chat:** WebSocket events for messages, typing, online users, reactions, edits and deletions.
+- **Authentication:** email + OTP verification, JWT, account lockout after repeated failed logins, session revocation, and role-based permissions.
+- **Attachments:** upload with size and MIME type limits, audio and video conversion with FFmpeg.
+- **Push notifications:** Firebase Cloud Messaging for users who are offline.
+- **Queued emails:** verification and password reset emails sent through BullMQ.
 
-## Como as partes se conectam
+## Architecture
 
 ```text
-chat-front (React)  ─┐
-                     ├─ HTTP + Socket.IO ─> chat-api (NestJS) ─> PostgreSQL
-chat-mobile (Flutter)┘                          │
-                                                ├─ Redis + BullMQ (fila de e-mails)
-                                                └─ Firebase (push)
+chat-front (React) ──┐
+                     ├── HTTP + Socket.IO ──> chat-api (NestJS) ──> PostgreSQL
+chat-app (Flutter) ──┘                              │
+                                                    ├── Redis + BullMQ (email queue, OTP, lockout)
+                                                    ├── WhatsApp (Baileys) and Telegram (teleproto)
+                                                    └── Firebase (push notifications)
 ```
 
 ## Status
 
-- Back-end, front-end web e app mobile funcionando para autenticação e chat em tempo real.
-- Integração com WhatsApp: em desenvolvimento, em branches do `chat-api`.
-- O código dos três repositórios está sendo atualizado.
+| Area | Status |
+| --- | --- |
+| Backend: auth, tenants, roles, chat, channels | Implemented |
+| WhatsApp and Telegram providers | Implemented in code; not yet verified against live accounts in this repository's test suite |
+| Web client | Implemented: account flow, real-time chat, edit/delete/reactions, WhatsApp connection, admin panel |
+| Mobile app | Implemented: account flow, real-time chat, attachments, push. Message edit, delete and reactions are not available yet |
+| Instagram provider | Skeleton only |
+| AI module | Disabled |
 
-## Como rodar
+## Running locally
 
-Cada repositório tem as suas instruções. Requisitos gerais:
+1. Start PostgreSQL and Redis (FFmpeg is needed for media conversion).
+2. Follow the setup steps in [chat-api](https://github.com/SoaresAriel88/chat-api), then start it.
+3. Start [chat-front](https://github.com/SoaresAriel88/chat-front) and/or [chat-app](https://github.com/SoaresAriel88/chat-app), pointing them to the API.
+4. For push notifications, create your own Firebase project.
 
-- Node.js, PostgreSQL e Redis para o back-end.
-- Node.js para o front-end web.
-- Flutter para o app mobile.
-- Um projeto Firebase para as notificações push.
+## Notes
 
-## Autor
+- WhatsApp support uses Baileys, an unofficial library. Use it with your own accounts and check WhatsApp's terms before any production use.
+- No session files, credentials or Firebase configuration are included in these repositories.
+
+## Author
 
 Ariel Soares Lobo · [LinkedIn](https://linkedin.com/in/ariel-soares772) · [GitHub](https://github.com/SoaresAriel88)
