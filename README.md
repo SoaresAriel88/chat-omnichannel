@@ -56,6 +56,10 @@ chat-app (Flutter) ──┘                              │
 - WhatsApp support uses Baileys, an unofficial library. Use it with your own accounts and check WhatsApp's terms before any production use.
 - No session files, credentials or Firebase configuration are included in these repositories.
 
+## Repository history
+
+This repository is a clean snapshot of the project. The original development history was not published.
+
 ## Author
 
 Ariel Soares Lobo · [LinkedIn](https://linkedin.com/in/ariel-soares772) · [GitHub](https://github.com/SoaresAriel88)
